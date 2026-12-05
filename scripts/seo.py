@@ -251,6 +251,12 @@ def set_head(soup, lang, title, desc, url, alternates, ld, og_type='website', og
     head.append(tag)
 
 
+# Horaires : tous les jours, de 7 h à minuit (« 23:59 » = minuit pour Google)
+HOURS = [{'@type': 'OpeningHoursSpecification',
+          'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          'opens': '07:00', 'closes': '23:59'}]
+
+
 def org_ref():
     return {'@id': f'{SITE}/#dareljem'}
 
@@ -279,7 +285,7 @@ def home_ld(c):
         'name': 'Dar El Jem', 'description': c.t('ft.about') + ' ' + c.t('intro.text'),
         'url': SITE + pre(lg), 'image': f'{SITE}/assets/img/og-image.jpg',
         'logo': f'{SITE}/assets/img/logo.png', 'telephone': PHONE.replace(' ', ''), 'email': EMAIL,
-        'address': address(), 'isAccessibleForFree': False, 'publicAccess': True,
+        'address': address(), 'openingHoursSpecification': HOURS, 'isAccessibleForFree': False, 'publicAccess': True,
         'availableLanguage': ['fr', 'en', 'ar'], 'currenciesAccepted': 'TND', 'sameAs': SOCIALS,
         'makesOffer': [o for x in c.d['EXP'] for o in offers(c, x)],
     }
@@ -288,7 +294,7 @@ def home_ld(c):
         '@type': 'Restaurant', '@id': f'{SITE}/#restaurant', 'name': f"{L(resto, lg)['t']} · Dar El Jem",
         'description': L(resto, lg)['d'], 'url': SITE + c.exp_url(resto),
         'image': f"{SITE}/assets/img/{resto['img']}", 'telephone': PHONE.replace(' ', ''),
-        'address': address(), 'acceptsReservations': True,
+        'address': address(), 'openingHoursSpecification': HOURS, 'acceptsReservations': True,
         'servesCuisine': ['Cuisine romaine antique', 'Cuisine tunisienne'] if lg == 'fr' else ['Ancient Roman', 'Tunisian'],
         'containedInPlace': org_ref(),
     }
@@ -432,7 +438,7 @@ def build_experience(c, x, footer):
         service['offers'] = of
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'TouristAttraction', '@id': f'{SITE}/#dareljem', 'name': 'Dar El Jem', 'url': SITE + '/',
-         'address': address(), 'telephone': PHONE.replace(' ', '')},
+         'address': address(), 'telephone': PHONE.replace(' ', ''), 'openingHoursSpecification': HOURS},
         service,
         crumbs_ld([(P[lg]['home'], pre(lg)), (P[lg]['exps'], pre(lg) + '#experiences'), (l['t'], c.exp_url(x))])]}
     title = f'{l["t"]} · {P[lg]["exp_suffix"]}'
