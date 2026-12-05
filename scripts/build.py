@@ -3,14 +3,16 @@
 - copie le site ;
 - rassemble les articles de content/chroniques/*.json (écrits par Pages CMS)
   dans assets/data/chroniques.json, lu par le site ;
-- redimensionne les photos envoyées depuis le CMS (assets/img/chroniques/).
+- redimensionne les photos envoyées depuis le CMS (assets/img/chroniques/) ;
+- génère les pages lisibles par Google et les moteurs d'IA (scripts/seo.py).
 """
-import json, re, shutil
+import json, re, shutil, sys
 from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '_site'
+sys.path.insert(0, str(ROOT / 'scripts'))
 SKIP = {'.git', '.github', '_site', 'scripts', 'node_modules', '.pages.yml', 'README.md'}
 CATS = {'cuisine', 'mosaique', 'histoire', 'vie'}
 EXPS = {'musee', 'atelier', 'restaurant', 'cooking', 'cafe'}
@@ -81,6 +83,11 @@ def main():
     shutil.rmtree(OUT / 'content', ignore_errors=True)
     shrink_images(OUT / 'assets' / 'img' / 'chroniques')
     print(f'{len(posts)} article(s) publié(s)')
+    try:
+        import seo
+        seo.build(ROOT, OUT, posts)
+    except Exception as e:  # le site reste publié même si cette étape échoue
+        print(f'! pages SEO non générées : {e!r}')
 
 
 if __name__ == '__main__':

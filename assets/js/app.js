@@ -45,6 +45,7 @@ fr: {
   'pf.int':'Expériences qui vous intéressent','pf.msg':'Votre projet','pf.broch':'Je souhaite recevoir la brochure professionnelle 2027.','pf.send':'Envoyer sur WhatsApp',
   'ft.about':'Un centre d’animation dédié à la culture romaine, à quelques pas de l’amphithéâtre d’El Jem.','ft.visit':'Visiter','ft.more':'Découvrir','ft.contact':'Contact','ft.city':'El Jem, Tunisie','ft.legal':'Mentions légales','ft.privacy':'Confidentialité',
   's.formats':'Formules','s.duration':'Durée','s.price':'Tarif','s.for':'Pour qui','s.expect':'Ce qui vous attend','s.menus':'Les menus','s.gallery':'En images','s.book':'Réserver cette expérience','s.close':'Fermer','s.prev':'Précédente','s.next':'Suivante',
+  'pro.alt':'Un groupe à table au restaurant de Dar El Jem',
   'cur':'DT','free':'Gratuit','pp':'/ pers.','from':'dès'
 },
 en: {
@@ -86,6 +87,7 @@ en: {
   'pf.int':'Experiences of interest','pf.msg':'Your project','pf.broch':'I would like to receive the 2027 trade brochure.','pf.send':'Send via WhatsApp',
   'ft.about':'A cultural centre devoted to Roman culture, a few steps from the El Jem amphitheatre.','ft.visit':'Visit','ft.more':'Discover','ft.contact':'Contact','ft.city':'El Jem, Tunisia','ft.legal':'Legal notice','ft.privacy':'Privacy',
   's.formats':'Options','s.duration':'Duration','s.price':'Price','s.for':'For','s.expect':'What to expect','s.menus':'Menus','s.gallery':'Gallery','s.book':'Book this experience','s.close':'Close','s.prev':'Previous','s.next':'Next',
+  'pro.alt':'A group dining at the Dar El Jem restaurant',
   'cur':'TND','free':'Free','pp':'/ person','from':'from'
 }
 };
@@ -93,7 +95,7 @@ en: {
 /* ------------------------------------------------------------------ */
 /*  2. Les expériences (ton visiteur, tarifs publics uniquement)       */
 /* ------------------------------------------------------------------ */
-const IMG = 'assets/img/';
+const IMG = '/assets/img/';
 const EXP = [
  { id:'musee', n:'I', icon:'ic-musee', img:'photo-1.webp', gallery:['photo-1.webp','v-bustes.webp','mosaique-sol.webp','mosaique-rouleaux.webp','mosaique-table.webp'], price:10, perPerson:true, dur:{fr:'Visite libre',en:'Self-guided'},
    fr:{t:'Atelier et Musée Micro Mosaïque', s:'Collection & atelier', tag:'Des milliers de tesselles pour raconter Rome.',
@@ -191,7 +193,14 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 let lang = 'fr';
 try { const s = localStorage.getItem('dej-lang'); if (s && T[s]) lang = s; } catch (e) {}
+/* Pages générées à la publication (/ et /en/) : leur langue est fixée par data-lang */
+const PAGE_LANG = document.documentElement.dataset.lang;
+if (PAGE_LANG && T[PAGE_LANG]) lang = PAGE_LANG;
 if (!T[lang]) lang = 'fr';
+/* Adresses réelles des fiches et des articles (pages générées à la publication) */
+const pre = () => (lang === 'en' ? '/en/' : '/');
+const expUrl = x => `${pre()}experiences/${x.id}.html`;
+const postUrl = p => `${pre()}chroniques/${p.id}.html`;
 const t = k => (T[lang][k] ?? T.fr[k] ?? k);
 const L = o => o[lang] || o.fr;
 const esc = s => { s = String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); return lang === 'fr' ? s.replace(/ ([:;!?»])/g, '\u202f$1') : s; };
@@ -251,18 +260,18 @@ function hl(id, on) { $$(`[data-id="${id}"]`).forEach(e => e.classList.toggle('h
 
 function renderCards() {
   $('#xgrid').innerHTML = EXP.map(x => `
-    <button class="xcard" type="button" data-id="${x.id}">
-      <span class="ph"><img src="${IMG + x.img}" alt="" loading="lazy"><img class="ic" src="assets/icons/${x.icon}.png" alt=""><span class="over"><span class="num">${x.n}</span><h3>${esc(L(x).t)}</h3></span></span>
+    <a class="xcard" href="${expUrl(x)}" data-id="${x.id}">
+      <span class="ph"><img src="${IMG + x.img}" alt="${esc(L(x).t)}" loading="lazy"><img class="ic" src="/assets/icons/${x.icon}.png" alt=""><span class="over"><span class="num">${x.n}</span><h3>${esc(L(x).t)}</h3></span></span>
       <span class="meta"><span>${esc(L(x.dur))}</span><b>${esc(priceTxt(x))}${x.perPerson ? ' <small style="font-weight:400;color:var(--ink-soft)">' + t('pp') + '</small>' : ''}</b></span>
       <p>${esc(L(x).tag)}</p>
       <span class="more">${t('exp.more')} →</span>
-    </button>`).join('');
-  $$('#xgrid .xcard').forEach(c => c.addEventListener('click', () => openSheet(c.dataset.id, c)));
+    </a>`).join('');
+  $$('#xgrid .xcard').forEach(c => c.addEventListener('click', e => { e.preventDefault(); openSheet(c.dataset.id, c); }));
 
   $('#quotes').innerHTML = QUOTES.map(q => { const x = q.exp && EXP.find(e => e.id === q.exp); return `
     <figure class="quote"><span class="stars" aria-label="5/5">★★★★★</span><blockquote>${esc(q[lang])}</blockquote>${q.orig !== lang ? `<span class="trad">${t(q.orig === 'fr' ? 'tm.fromfr' : 'tm.fromen')}</span>` : ''}
       <figcaption><i>${q.n[0]}</i><span><b>${esc(q.n)}</b>${esc(q.meta)}${x ? ` · <span class="exp">${esc(L(x).t)}</span>` : ''}</span></figcaption></figure>`; }).join('');
-  $('#bonus').innerHTML = `<img src="${IMG + BONUS.img}" alt=""><div><div class="tag">${t('bonus.tag')}</div><p><b>${esc(t('bonus.t'))}</b> · ${esc(t('bonus.x'))}</p></div>`;
+  $('#bonus').innerHTML = `<img src="${IMG + BONUS.img}" alt="${esc(t('bonus.t'))}"><div><div class="tag">${t('bonus.tag')}</div><p><b>${esc(t('bonus.t'))}</b> · ${esc(t('bonus.x'))}</p></div>`;
   const chips = sel => EXP.map(x => `<label class="chip"><input type="checkbox" name="exp" value="${x.id}"><span><b>${x.n}</b>${esc(L(x).t)}</span></label>`).join('');
   const keep = id => $$(`#${id} input:checked`).map(i => i.value);
   const k1 = keep('bookChips'), k2 = keep('proChips');
@@ -276,7 +285,7 @@ function renderCards() {
 
 let catFilter = 'all';
 function postCard(p) {
-  return `<a class="post" href="#${p.id}" data-post="${p.id}"><span class="ph"><img src="${esc(p.img)}" alt="" loading="lazy"></span>
+  return `<a class="post" href="${postUrl(p)}" data-post="${p.id}"><span class="ph"><img src="/${esc(p.img)}" alt="${esc(L(p).t)}" loading="lazy"></span>
     <span class="cat">${esc(L(CATS[p.cat]))}</span><h3>${esc(L(p).t)}</h3><p>${esc(L(p).x)}</p>
     <span class="rd">${fmtDate(p.date)} · ${p.min} ${t('art.min')}</span></a>`;
 }
@@ -301,9 +310,9 @@ function renderArticle(id) {
     <div class="kicker" style="margin-top:2rem;color:var(--olive-text)">${esc(L(CATS[p.cat]))}</div>
     <h1 class="display h2" style="font-size:clamp(2rem,1.2rem + 2.6vw,3.4rem)">${esc(L(p).t)}</h1>
     <div class="byline" style="margin-top:1rem"><img src="${IMG}branch.svg" alt="" width="34"><span>Ridus · ${fmtDate(p.date)} · ${p.min} ${t('art.min')}</span></div>
-    <div class="cover"><img src="${esc(p.img)}" alt=""></div>
+    <div class="cover"><img src="/${esc(p.img)}" alt="${esc(L(p).t)}"></div>
     <div class="body">${body}</div>
-    ${p.fig && p.fig.length ? `<figure class="figure">${p.fig.map(f => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}<figcaption>Dar El Jem</figcaption></figure>` : ''}
+    ${p.fig && p.fig.length ? `<figure class="figure">${p.fig.map(f => `<img src="/${esc(f)}" alt="${esc(L(p).t)}" loading="lazy">`).join('')}<figcaption>Dar El Jem</figcaption></figure>` : ''}
     ${ctaExp ? `<div style="margin:2rem 0"><a class="btn btn-primary" href="#reserver" data-route="home">${esc(t('s.book'))} · ${esc(L(ctaExp).t)}</a></div>` : ''}`;
   $('#related').innerHTML = POSTS.filter(x => x.id !== p.id).slice(0, 3).map(postCard).join('');
   bindPosts(); bindRoutes($('#article'));
@@ -323,9 +332,9 @@ function openSheet(id, from) {
     ? `<div><h4>${t('s.formats')}</h4><div class="tiers" role="table"><div class="tr th" role="row"><span role="columnheader">${t('s.duration')}</span><span role="columnheader">${t('s.price')}</span><span role="columnheader">${t('s.for')}</span></div>${x.tiers.map(r => `<div class="tr" role="row"><span role="cell">${esc(L(r.dur))}</span><b role="cell">${esc(L(r.price))}</b><span role="cell">${esc(L(r.who))}</span></div>`).join('')}</div></div>`
     : `<dl class="keys${l.who ? '' : ' two'}"><div><dt>${t('s.duration')}</dt><dd>${esc(L(x.dur))}</dd></div><div><dt>${t('s.price')}</dt><dd class="price">${esc(priceTxt(x))}</dd></div>${l.who ? `<div><dt>${t('s.for')}</dt><dd>${esc(l.who)}</dd></div>` : ''}</dl>`;
   $('#panel').innerHTML = `
-    <div class="hero-img"><img src="${IMG + x.img}" alt="">
+    <div class="hero-img"><img src="${IMG + x.img}" alt="${esc(l.t)}">
       <button class="x" type="button" id="sheetX" aria-label="${t('s.close')}">×</button>
-      <div class="ttl"><img src="assets/icons/${x.icon}.png" alt=""><div><span class="num">${x.n} · ${esc(l.s)}</span><h2 id="sheetTitle">${esc(l.t)}</h2></div></div></div>
+      <div class="ttl"><img src="/assets/icons/${x.icon}.png" alt=""><div><span class="num">${x.n} · ${esc(l.s)}</span><h2 id="sheetTitle">${esc(l.t)}</h2></div></div></div>
     <div class="inner">
       <p class="tagline">${esc(l.tag)}</p>
       <p class="desc">${esc(l.d)}</p>
@@ -333,7 +342,7 @@ function openSheet(id, from) {
       <div><h4>${t('s.expect')}</h4><ul class="hl">${l.h.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>
       ${menus}
       ${extra}
-      <div><h4>${t('s.gallery')}</h4><div class="gallery">${x.gallery.map(g => `<img src="${IMG + g}" alt="" loading="lazy">`).join('')}</div></div>
+      <div><h4>${t('s.gallery')}</h4><div class="gallery">${x.gallery.map(g => `<img src="${IMG + g}" alt="${esc(l.t)}" loading="lazy">`).join('')}</div></div>
       <p class="note">${esc(l.note)}</p>
     </div>
     <div class="cta"><button class="btn btn-primary" type="button" id="sheetBook">${t('s.book')}</button>
@@ -414,11 +423,11 @@ function archSize() {
 }
 addEventListener('resize', () => { archSize();
 { const v = document.getElementById('capsule'); const mq = matchMedia('(max-width:860px),(orientation:portrait)');
-  const useVid = () => { if (mq.matches && !v.getAttribute('src')) { v.src = 'assets/img/capsule.mp4'; v.play().catch(() => {}); } else if (mq.matches) v.play().catch(() => {}); else v.pause(); };
+  const useVid = () => { if (mq.matches && !v.getAttribute('src')) { v.src = '/assets/img/capsule.mp4'; v.play().catch(() => {}); } else if (mq.matches) v.play().catch(() => {}); else v.pause(); };
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const go = () => { useVid(); mq.addEventListener('change', useVid); }; if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); } } onScroll(); });
 archSize();
 { const v = document.getElementById('capsule'); const mq = matchMedia('(max-width:860px),(orientation:portrait)');
-  const useVid = () => { if (mq.matches && !v.getAttribute('src')) { v.src = 'assets/img/capsule.mp4'; v.play().catch(() => {}); } else if (mq.matches) v.play().catch(() => {}); else v.pause(); };
+  const useVid = () => { if (mq.matches && !v.getAttribute('src')) { v.src = '/assets/img/capsule.mp4'; v.play().catch(() => {}); } else if (mq.matches) v.play().catch(() => {}); else v.pause(); };
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const go = () => { useVid(); mq.addEventListener('change', useVid); }; if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); } }
 
 /* ------------------------------------------------------------------ */
@@ -477,24 +486,20 @@ $('#bAgain').addEventListener('click', () => { $('#bookForm').classList.remove('
 /* ------------------------------------------------------------------ */
 function setLang(l) {
   lang = l; try { localStorage.setItem('dej-lang', l); } catch (e) {}
-  /* Chroniques : défilement horizontal automatique */
-{ const rail = $('#blogTeaser'); let paused = false, timer;
-  const step = dir => { const card = rail.querySelector('.post'); if (!card) return;
-    const w = card.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap || 0);
-    const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
-    const end = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4;
-    if (dir > 0 && end) rail.scrollTo({ left: 0 }); else rail.scrollBy({ left: dir * w * rtl }); };
-  $('#railPrev').addEventListener('click', () => step(-1));
-  $('#railNext').addEventListener('click', () => step(1));
-  ['mouseenter','focusin','touchstart'].forEach(e => rail.addEventListener(e, () => paused = true, { passive: true }));
-  ['mouseleave','focusout'].forEach(e => rail.addEventListener(e, () => paused = false));
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!paused && !document.hidden) step(1); }, 4500);
-}
-applyStatic(); renderMap(); renderCards(); renderBlog();
+  applyStatic(); renderMap(); renderCards(); renderBlog();
   if ($('[data-view=article]').classList.contains('active')) renderArticle($('#article .cover img') ? POSTS.find(p => $('#article .cover img').src.endsWith(p.img))?.id : null);
   if (current) openSheet(current, lastFocus);
 }
-$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$$('.lang button').forEach(b => b.addEventListener('click', () => {
+  const l = b.dataset.lang;
+  const alt = document.querySelector(`link[rel="alternate"][hreflang="${l}"]`);
+  if (PAGE_LANG && alt && l !== PAGE_LANG) {
+    try { localStorage.setItem('dej-lang', l); } catch (e) {}
+    location.href = new URL(alt.href).pathname + location.hash;
+    return;
+  }
+  setLang(l);
+}));
 function toggleDrawer(open) {
   const d = $('#drawer'); d.classList.toggle('open', open); d.inert = !open;
   $('#burger').setAttribute('aria-expanded', String(open));
@@ -519,7 +524,7 @@ $('#drawerClose').addEventListener('click', () => toggleDrawer(false));
 applyStatic(); renderMap(); renderCards(); renderBlog(); bindRoutes();
 const h = (location.hash || '').slice(1);
 if (h === 'chroniques' || h === 'agences') go(h); else onScroll();
-fetch('assets/data/chroniques.json', { cache: 'no-cache' })
+fetch('/assets/data/chroniques.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : [])
   .then(list => { POSTS = Array.isArray(list) ? list : []; renderBlog(); if (POSTS.some(p => p.id === h)) go('article', h); })
   .catch(() => { POSTS = []; renderBlog(); });

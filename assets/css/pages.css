@@ -19,3 +19,21 @@ mark.todo{background:#ffe08a;color:#3b1d25;padding:0 .25em;border-radius:3px}
 .lp-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
 .lp-foot a{color:var(--beige)}
 @media (max-width:560px){.lp dl{grid-template-columns:1fr}.lp dt{padding-top:.6rem}}
+
+/* Fiches expériences et articles générés à la publication (scripts/seo.py) */
+.lp-links{display:flex;gap:1.2rem;align-items:center}
+.crumbs{font-size:.82rem;color:var(--ink-soft);margin-bottom:1.6rem}
+.crumbs a{color:var(--ink-soft)}
+.xp .kicker{color:var(--olive-text)}
+.xp-tag{font-size:1.15rem;font-style:italic;color:var(--pourpre)}
+.xp-cover{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px;margin:1.2rem 0}
+.xp-table{width:100%;border-collapse:collapse;border-top:1px solid var(--pourpre);font-size:.95rem}
+.xp-table th{font-size:.74rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--rouge);text-align:start;padding:.7rem .5rem}
+.xp-table td{padding:.7rem .5rem;border-top:1px solid var(--line);vertical-align:top}
+.xp-menus li{margin-bottom:.7rem}
+.xp-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:1.2rem 0}
+.xp-gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}
+.xp-body img{max-width:100%;height:auto}
+.xp-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin:2rem 0}
+.lp a.btn-ghost{color:var(--rouge)}
+@media (max-width:560px){.xp-table th:nth-child(3),.xp-table td:nth-child(3){display:none}.lp-links .back:first-child{display:none}}
