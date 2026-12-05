@@ -103,3 +103,14 @@ Les articles se gèrent depuis **https://app.pagescms.org**, sans toucher au cod
 - **Textes, prix, menus, avis** : `assets/js/app.js`. Chaque texte existe en `fr` et en `en` : modifier les deux.
 - **Photos** : remplacer le fichier dans `assets/img/` en gardant le même nom, au format WebP (largeur 1400 à 1600 px).
 - **WhatsApp** : numéro dans `assets/js/app.js` (`WA_NUM`) et dans `index.html` (liens `wa.me/21698277634`).
+
+## Référencement Google et moteurs d'IA
+
+À chaque publication, `scripts/seo.py` (lancé par `scripts/build.py`) génère des pages HTML complètes, lisibles sans JavaScript :
+
+- `/` et `/en/` : l'accueil en français et en anglais, avec les expériences, tarifs, avis, FAQ et chroniques déjà écrits dans la page ;
+- `/experiences/<id>.html` et `/en/experiences/<id>.html` : une fiche par expérience ;
+- `/chroniques/<id>.html` et `/en/chroniques/<id>.html` : une page par article ;
+- données structurées Schema.org (lieu touristique, restaurant, offres et tarifs, FAQ, articles), `sitemap.xml` complet et `llms.txt` (résumé pour les moteurs d'IA).
+
+Les textes viennent de `assets/js/app.js` et du back-office : il n'y a rien à modifier dans les scripts pour mettre le contenu à jour. Les chemins du site sont absolus (`/assets/…`) : le site doit être servi à la racine du domaine (www.dareljem.com).

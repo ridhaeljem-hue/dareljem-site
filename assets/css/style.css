@@ -470,3 +470,6 @@ noscript .nojs a{color:var(--peche)}
 .article .body img{display:block;width:100%;height:auto;border-radius:4px;margin:2rem 0}
 .article .body a{color:var(--rouge)}
 .article .body hr{border:0;border-top:1px solid var(--line);margin:2.4rem 0}
+
+/* cartes expériences : liens réels vers les fiches (référencement) */
+a.xcard{text-decoration:none}
