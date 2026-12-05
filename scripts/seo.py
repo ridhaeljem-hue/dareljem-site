@@ -251,6 +251,18 @@ def set_head(soup, lang, title, desc, url, alternates, ld, og_type='website', og
     head.append(tag)
 
 
+# Horaires : tous les jours, de 7 h à minuit (« 23:59 » = minuit pour Google)
+HOURS = [{'@type': 'OpeningHoursSpecification',
+          'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          'opens': '07:00', 'closes': '23:59'}]
+
+
+# Position de l'entrée de Dar El Jem (Google Maps)
+LAT, LNG = 35.298430, 10.705468
+GEO = {'@type': 'GeoCoordinates', 'latitude': LAT, 'longitude': LNG}
+MAP_URL = f'https://www.google.com/maps/search/?api=1&query={LAT},{LNG}'
+
+
 def org_ref():
     return {'@id': f'{SITE}/#dareljem'}
 
@@ -279,7 +291,7 @@ def home_ld(c):
         'name': 'Dar El Jem', 'description': c.t('ft.about') + ' ' + c.t('intro.text'),
         'url': SITE + pre(lg), 'image': f'{SITE}/assets/img/og-image.jpg',
         'logo': f'{SITE}/assets/img/logo.png', 'telephone': PHONE.replace(' ', ''), 'email': EMAIL,
-        'address': address(), 'isAccessibleForFree': False, 'publicAccess': True,
+        'address': address(), 'geo': GEO, 'hasMap': MAP_URL, 'openingHoursSpecification': HOURS, 'isAccessibleForFree': False, 'publicAccess': True,
         'availableLanguage': ['fr', 'en', 'ar'], 'currenciesAccepted': 'TND', 'sameAs': SOCIALS,
         'makesOffer': [o for x in c.d['EXP'] for o in offers(c, x)],
     }
@@ -288,7 +300,7 @@ def home_ld(c):
         '@type': 'Restaurant', '@id': f'{SITE}/#restaurant', 'name': f"{L(resto, lg)['t']} · Dar El Jem",
         'description': L(resto, lg)['d'], 'url': SITE + c.exp_url(resto),
         'image': f"{SITE}/assets/img/{resto['img']}", 'telephone': PHONE.replace(' ', ''),
-        'address': address(), 'acceptsReservations': True,
+        'address': address(), 'geo': GEO, 'hasMap': MAP_URL, 'openingHoursSpecification': HOURS, 'acceptsReservations': True,
         'servesCuisine': ['Cuisine romaine antique', 'Cuisine tunisienne'] if lg == 'fr' else ['Ancient Roman', 'Tunisian'],
         'containedInPlace': org_ref(),
     }
@@ -417,6 +429,7 @@ def build_experience(c, x, footer):
 <h2>{P[lg]["info"]}</h2>
 <dl><dt>{t("inf.where")}</dt><dd>{e(t("inf.where.v"))}</dd>
 <dt>{t("inf.hours")}</dt><dd>{e(t("inf.hours.v"))}</dd>
+<dt>GPS</dt><dd><a href="{MAP_URL}" target="_blank" rel="noopener">{LAT}, {LNG}</a> · {t("inf.route")}</dd>
 <dt>{t("inf.access")}</dt><dd>{e(t("inf.access.v"))}</dd>
 <dt>{t("c.wa")}</dt><dd><a href="https://wa.me/{WA_NUM}" target="_blank" rel="noopener">{PHONE}</a></dd>
 <dt>{t("c.mail")}</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></dl>
@@ -432,7 +445,7 @@ def build_experience(c, x, footer):
         service['offers'] = of
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'TouristAttraction', '@id': f'{SITE}/#dareljem', 'name': 'Dar El Jem', 'url': SITE + '/',
-         'address': address(), 'telephone': PHONE.replace(' ', '')},
+         'address': address(), 'telephone': PHONE.replace(' ', ''), 'geo': GEO, 'openingHoursSpecification': HOURS},
         service,
         crumbs_ld([(P[lg]['home'], pre(lg)), (P[lg]['exps'], pre(lg) + '#experiences'), (l['t'], c.exp_url(x))])]}
     title = f'{l["t"]} · {P[lg]["exp_suffix"]}'
@@ -501,6 +514,7 @@ def llms(data, posts):
              '## Infos clés / Key facts', '',
              f'- Adresse / Address : {fr.t("inf.where.v")}',
              f'- {fr.t("inf.hours")} : {fr.t("inf.hours.v")} / {en.t("inf.hours.v")}',
+             f'- GPS : {LAT}, {LNG} ({MAP_URL})',
              f'- {fr.t("inf.access")} : {fr.t("inf.access.v")}',
              f'- WhatsApp : {PHONE} · E-mail : {EMAIL}',
              f'- Réservation / Booking : {fr.t("bk.lead")}',
