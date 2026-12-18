@@ -22,6 +22,11 @@ def words(html):
     return len(unescape(re.sub(r'<[^>]+>', ' ', html or '')).split())
 
 
+def nbsp(t):
+    """Garde « El Jem » sur une seule ligne dans les titres (espace insécable)."""
+    return t.replace('El Jem', 'El\u00a0Jem')
+
+
 def build_index(src_dir):
     posts = []
     for f in sorted(src_dir.glob('*.json')):
@@ -42,8 +47,8 @@ def build_index(src_dir):
             'min': max(1, round(words(fr_body) / 200)),
             'fig': [g.lstrip('/') for g in (d.get('galerie') or []) if g],
             'cta': d.get('experience') if d.get('experience') in EXPS else None,
-            'fr': {'t': d['titre_fr'], 'x': d.get('resume_fr') or '', 'body': fr_body},
-            'en': {'t': d.get('titre_en') or d['titre_fr'], 'x': d.get('resume_en') or d.get('resume_fr') or '', 'body': en_body},
+            'fr': {'t': nbsp(d['titre_fr']), 'x': d.get('resume_fr') or '', 'body': fr_body},
+            'en': {'t': nbsp(d.get('titre_en') or d['titre_fr']), 'x': d.get('resume_en') or d.get('resume_fr') or '', 'body': en_body},
         })
     posts.sort(key=lambda p: p['date'], reverse=True)
     return posts
